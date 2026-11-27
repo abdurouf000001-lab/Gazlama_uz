@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>GAZLAMA — Ayollar Matolari &amp; 3D Atelye</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --bg-card: #ffffff;
+      --bg-soft: #f3ede4;
+      --text: #1c1714;
+      --text-muted: #766a61;
+      --gold: #b88a44;
+      --gold-light: #e5cfa7;
+      --gold-dark: #8c6427;
+      --accent: #30241e;
+      --danger: #b54545;
+      --success: #2c7a51;
+      --border: rgba(184, 138, 68, 0.22);
+      --shadow: 0 10px 30px rgba(28, 23, 20, 0.07);
+      --radius: 18px;
+      --nav-h: 72px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #efe9e0;
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px 10px;
+      background: rgba(250, 247, 242, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent), #523b2c);
+      color: var(--gold-light);
+      display: grid;
+      place-items: center;
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(48, 36, 30, 0.25);
+    }
+
+    .brand-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 2.2px;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      letter-spacing: 1.3px;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .pill-btn:active { transform: scale(0.95); }
+
+    /* Main Panels */
+    .panels-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: calc(var(--nav-h) + var(--safe-bottom) + 22px);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      scrollbar-width: none;
+    }
+
+    .panel::-webkit-scrollbar { display: none; }
+    .panel.active { opacity: 1; pointer-events: auto; transform: translateY(0); }
+
+    /* PANEL 1 */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding: 14px 18px 8px;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .section-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold-dark);
+      background: rgba(184, 138, 68, 0.13);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .marquee-viewport {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      padding: 6px 0 12px;
+    }
+
+    .marquee-track {
+      display: flex;
+      gap: 12px;
+      width: max-content;
+      padding: 0 18px;
+      animation: marqueeScroll 28s linear infinite;
+    }
+
+    .marquee-viewport:hover .marquee-track,
+    .marquee-viewport:active .marquee-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    .new-card {
+      width: 152px;
+      flex-shrink: 0;
+      background: var(--bg-card);
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 20px rgba(28, 23, 20, 0.06);
+      cursor: pointer;
+    }
+
+    .new-card:active { transform: scale(0.96); }
+
+    .new-swatch {
+      position: relative;
+      height: 106px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .new-swatch::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255,255,255,0.22) 0%, transparent 45%, rgba(0,0,0,0.25) 100%);
+    }
+
+    .new-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      background: rgba(28, 23, 20, 0.78);
+      color: var(--gold-light);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .new-info { padding: 9px 10px 10px; }
+    .new-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .new-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+      font-size: 11px;
+    }
+
+    .new-price { color: var(--gold-dark); font-weight: 700; }
+    .new-width { color: var(--text-muted); font-size: 10px; }
+
+    .catalog-controls {
+      padding: 4px 18px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-box { position: relative; display: flex; align-items: center; }
+    .search-box svg { position: absolute; left: 14px; color: var(--text-muted); pointer-events: none; }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-input:focus { border-color: var(--gold); }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filter-chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      flex-shrink: 0;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: var(--gold-light);
+      border-color: var(--accent);
+    }
+
+    .fabric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 4px 18px 12px;
+    }
+
+    .fabric-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .fabric-thumb {
+      position: relative;
+      height: 132px;
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+    }
+
+    .fabric-thumb::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 25% 20%, rgba(255,255,255,0.28), transparent 55%),
+        linear-gradient(105deg, rgba(0,0,0,0.18) 0%, transparent 25%, rgba(255,255,255,0.14) 48%, rgba(0,0,0,0.22) 72%, transparent 100%);
+    }
+
+    .fabric-width-pill {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(28, 23, 20, 0.78);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .fabric-body {
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .fabric-cat {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--gold-dark);
+      font-weight: 700;
+    }
+
+    .fabric-title { font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.25; margin: 2px 0 0; }
+    .fabric-comp { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    .fabric-price-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px dashed rgba(184, 138, 68, 0.25);
+    }
+
+    .fabric-price { font-size: 14px; font-weight: 700; color: var(--accent); }
+    .fabric-price span { font-size: 10.5px; font-weight: 500; color: var(--text-muted); }
+
+    .fabric-actions { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+
+    .btn-try {
+      border: none;
+      background: linear-gradient(135deg, var(--accent), #4c372b);
+      color: var(--gold-light);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 8px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .btn-cart-mini {
+      border: 1px solid var(--gold);
+      background: rgba(184, 138, 68, 0.1);
+      color: var(--gold-dark);
+      width: 34px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* PANEL 2: 3D KIYIMXONA */
+    .panel-3d {
+      padding-bottom: 0 !important;
+      overflow: hidden !important;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-3d-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      background: radial-gradient(circle at 42% 35%, #ffffff 0%, #f1e9dd 55%, #dfd2c0 100%);
+      overflow: hidden;
+      transition: background 0.4s ease;
+    }
+
+    .stage-3d-wrap.bg-dark {
+      background: radial-gradient(circle at 42% 35%, #3d3129 0%, #221b17 60%, #120e0c 100%);
+    }
+
+    .stage-3d-wrap.bg-warm {
+      background: radial-gradient(circle at 42% 35%, #fff5e6 0%, #ecd6b8 60%, #d4b48c 100%);
+    }
+
+    #canvas3d, #canvas2dFallback {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    #canvas2dFallback { display: none; }
+
+    .dress-shimmer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 40% 50%, rgba(229, 207, 167, 0.45), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.35s ease;
+      z-index: 4;
+    }
+    .dress-shimmer.flash { opacity: 1; }
+
+    .stage-loader {
+      position: absolute;
+      inset: 0;
+      background: rgba(250, 247, 242, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 15;
+      transition: opacity 0.3s ease;
+    }
+
+    .stage-loader.hidden { opacity: 0; pointer-events: none; }
+
+    .spinner {
+      width: 34px;
+      height: 34px;
+      border: 3px solid rgba(184, 138, 68, 0.25);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .stage-top-bar {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .stage-fabric-chip {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 11px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      max-width: 66%;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+
+    .stage-fabric-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      flex-shrink: 0;
+      background-size: cover;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+
+    .stage-fabric-meta { min-width: 0; }
+    .stage-fabric-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage-fabric-sub { font-size: 10.5px; color: var(--gold-dark); font-weight: 600; }
+
+    .stage-tools { pointer-events: auto; display: flex; flex-direction: column; gap: 6px; }
+
+    .icon-circle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .icon-circle-btn.active { background: var(--accent); color: var(--gold-light); }
+
+    /* Rotating Orbital Fabric Wheel */
+    .orbital-dock {
+      position: absolute;
+      right: 4px;
+      top: 52%;
+      transform: translateY(-50%);
+      width: 82px;
+      height: 280px;
+      pointer-events: auto;
+      z-index: 6;
+      touch-action: pan-y;
+    }
+
+    .orbital-ring-arc {
+      position: absolute;
+      right: -28px;
+      top: 10px;
+      bottom: 10px;
+      width: 90px;
+      border-left: 1.5px dashed rgba(184, 138, 68, 0.42);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .orbital-item {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-size: cover;
+      background-position: center;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        inset -5px -6px 12px rgba(0, 0, 0, 0.35),
+        inset 4px 4px 8px rgba(255, 255, 255, 0.45),
+        0 6px 14px rgba(0, 0, 0, 0.18);
+      cursor: pointer;
+      will-change: transform, opacity;
+    }
+
+    .orbital-item.selected {
+      border: 2.5px solid var(--gold);
+      box-shadow:
+        inset -4px -5px 10px rgba(0, 0, 0, 0.28),
+        inset 3px 3px 8px rgba(255, 255, 255, 0.55),
+        0 0 0 3px rgba(184, 138, 68, 0.38),
+        0 8px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .orbital-label {
+      position: absolute;
+      right: 52px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: rgba(28, 23, 20, 0.85);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .orbital-item.selected .orbital-label { opacity: 1; }
+
+    .styles-drawer {
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px calc(var(--nav-h) + var(--safe-bottom) + 8px);
+      z-index: 8;
+    }
+
+    .styles-top-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .style-active-desc { font-size: 11.5px; color: var(--text); font-weight: 600; }
+    .style-active-desc span { color: var(--gold-dark); }
+
+    .btn-order-this {
+      border: none;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+      color: #fff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(184, 138, 68, 0.35);
+    }
+
+    .styles-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .styles-scroll::-webkit-scrollbar { display: none; }
+
+    .style-pill {
+      flex-shrink: 0;
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      min-width: 96px;
+    }
+
+    .style-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .style-pill-num { font-size: 9px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--gold); font-weight: 700; }
+    .style-pill-name { font-size: 12px; font-weight: 700; margin-top: 1px; }
+    .style-pill-m { font-size: 10px; opacity: 0.75; }
+
+    /* PANEL 3: CART */
+    .cart-wrap { padding: 14px 18px; display: flex; flex-direction: column; gap: 14px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      border: 1px dashed var(--border);
+    }
+
+    .empty-icon { font-size: 42px; margin-bottom: 10px; }
+
+    .cart-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+    }
+
+    .cart-swatch { width: 64px; height: 72px; border-radius: 12px; background-size: cover; flex-shrink: 0; border: 1px solid rgba(0,0,0,0.08); }
+    .cart-info { flex: 1; min-width: 0; }
+    .cart-name { font-size: 14px; font-weight: 700; }
+    .cart-note { font-size: 11px; color: var(--gold-dark); margin-top: 2px; }
+    .cart-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    .cart-controls { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+    .qty-stepper { display: inline-flex; align-items: center; background: var(--bg-soft); border-radius: 10px; padding: 2px; }
+    .qty-btn { width: 28px; height: 26px; border: none; background: transparent; font-size: 15px; font-weight: 700; color: var(--accent); cursor: pointer; }
+    .qty-val { font-size: 12px; font-weight: 700; min-width: 48px; text-align: center; }
+    .cart-item-total { font-size: 13.5px; font-weight: 700; color: var(--accent); }
+    .remove-btn { border: none; background: transparent; color: var(--danger); font-size: 16px; cursor: pointer; padding: 4px; }
+
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .box-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 19px; font-weight: 700; margin: 0 0 10px; color: var(--accent); }
+    .promo-row { display: flex; gap: 8px; }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), #4f392c);
+      color: var(--gold-light);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 13px 18px;
+      border-radius: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(48, 36, 30, 0.22);
+    }
+
+    .btn-gold {
+      border: none;
+      background: linear-gradient(135deg, var(--gold-dark), var(--gold));
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .summary-line { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; color: var(--text-muted); }
+    .summary-total { display: flex; justify-content: space-between; font-size: 16px; font-weight: 700; color: var(--accent); padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--border); }
+    .form-stack { display: flex; flex-direction: column; gap: 10px; }
+
+    /* PANEL 4: ATELIER */
+    .atelier-wrap { padding: 14px 18px; display: flex; flex-direction: column; gap: 14px; }
+
+    .atelier-hero {
+      background: linear-gradient(135deg, #2b2019, #4c3728);
+      color: #fff;
+      border-radius: 20px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .atelier-hero::after { content: "✦"; position: absolute; right: 14px; top: 8px; font-size: 52px; color: rgba(229, 207, 167, 0.14); }
+    .atelier-hero h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 24px; margin: 0; color: var(--gold-light); }
+    .atelier-hero p { margin: 4px 0 0; font-size: 12px; color: rgba(255, 255, 255, 0.8); line-height: 1.4; }
+
+    .sub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; background: var(--bg-soft); padding: 5px; border-radius: 14px; }
+    .sub-tab { border: none; background: transparent; padding: 8px 4px; border-radius: 10px; font-family: inherit; font-size: 11px; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+    .sub-tab.active { background: var(--bg-card); color: var(--accent); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); }
+
+    .atelier-pane { display: none; flex-direction: column; gap: 12px; }
+    .atelier-pane.active { display: flex; }
+
+    .tone-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .tone-opt { border: 1.5px solid var(--border); background: var(--bg); border-radius: 12px; padding: 8px 4px; text-align: center; cursor: pointer; font-size: 11px; font-weight: 600; }
+    .tone-opt.active { border-color: var(--gold); background: rgba(184, 138, 68, 0.12); }
+    .tone-circle { width: 26px; height: 26px; border-radius: 50%; margin: 0 auto 5px; border: 1px solid rgba(0,0,0,0.12); }
+
+    .match-card { display: flex; gap: 12px; align-items: center; background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
+    .match-swatch { width: 56px; height: 56px; border-radius: 12px; background-size: cover; flex-shrink: 0; }
+    .match-score { display: inline-block; font-size: 10px; font-weight: 700; color: var(--success); background: rgba(44, 122, 81, 0.12); padding: 2px 8px; border-radius: 999px; }
+
+    .mix-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mix-preview-card { height: 110px; border-radius: 14px; background-size: cover; position: relative; overflow: hidden; border: 1px solid var(--border); }
+    .mix-preview-label { position: absolute; bottom: 8px; left: 8px; right: 8px; background: rgba(28, 23, 20, 0.78); color: #fff; font-size: 10.5px; font-weight: 600; padding: 4px 8px; border-radius: 8px; text-align: center; }
+
+    .calc-result-box { background: linear-gradient(135deg, rgba(184, 138, 68, 0.14), rgba(229, 207, 167, 0.25)); border: 1px solid var(--gold); border-radius: 14px; padding: 14px; text-align: center; }
+    .calc-meters { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 34px; font-weight: 700; color: var(--accent); line-height: 1; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--nav-h) + var(--safe-bottom));
+      padding-bottom: var(--safe-bottom);
+      background: rgba(255, 255, 255, 0.95);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 30;
+    }
+
+    .nav-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn.active .nav-icon-wrap { background: rgba(184, 138, 68, 0.16); color: var(--gold-dark); }
+    .nav-icon-wrap { width: 40px; height: 28px; border-radius: 999px; display: grid; place-items: center; }
+
+    .cart-badge {
+      position: absolute;
+      top: 8px;
+      right: calc(50% - 22px);
+      background: var(--gold-dark);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 700;
+      min-width: 17px;
+      height: 17px;
+      border-radius: 999px;
+      display: none;
+      place-items: center;
+      padding: 0 4px;
+    }
+    .cart-badge.visible { display: grid; }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 15, 12, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(24px + var(--safe-bottom));
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--accent);
+      color: var(--gold-light);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark">G</div>
+        <div>
+          <div class="brand-title">GAZLAMA</div>
+          <div class="brand-sub">Ayollar Matolari &amp; 3D Atelye</div>
+        </div>
+      </div>
+      <div>
+        <button class="pill-btn" id="hdrGo3D" type="button">
+          <span>✨</span> 3D Kiyim
+        </button>
+      </div>
+    </header>
+
+    <main class="panels-wrap">
+      <!-- PANEL 1 -->
+      <section class="panel active" id="panel-catalog">
+        <div class="section-head">
+          <h2 class="section-title">Yangi Kelgan Matolar</h2>
+          <span class="section-badge">✦ Yangi kolleksiya</span>
+        </div>
+
+        <div class="marquee-viewport">
+          <div class="marquee-track" id="newArrivalsTrack"></div>
+        </div>
+
+        <div class="section-head" style="padding-top: 6px;">
+          <h2 class="section-title">Barcha Matolar</h2>
+          <span class="section-badge" id="catalogCount">12 xil</span>
+        </div>
+
+        <div class="catalog-controls">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" class="search-input" id="searchInput" placeholder="Mato nomi yoki tarkibini qidiring..." />
+          </div>
+          <div class="filter-chips" id="filterChips">
+            <button class="chip active" data-cat="all" type="button">Barchasi</button>
+            <button class="chip" data-cat="milliy" type="button">Atlas &amp; Adras</button>
+            <button class="chip" data-cat="ipak" type="button">Ipak &amp; Satin</button>
+            <button class="chip" data-cat="oqshom" type="button">Baxmal &amp; Lureks</button>
+            <button class="chip" data-cat="yengil" type="button">Shifon &amp; Organza</button>
+            <button class="chip" data-cat="klassik" type="button">Tvid &amp; Zig'ir</button>
+          </div>
+        </div>
+
+        <div class="fabric-grid" id="fabricGrid"></div>
+      </section>
+
+      <!-- PANEL 2 -->
+      <section class="panel panel-3d" id="panel-3d">
+        <div class="stage-3d-wrap" id="stage3dWrap">
+          <canvas id="canvas3d"></canvas>
+          <canvas id="canvas2dFallback"></canvas>
+          <div class="dress-shimmer" id="dressShimmer"></div>
+
+          <div class="stage-loader" id="stageLoader">
+            <div class="spinner"></div>
+            <div id="loaderText" style="font-size: 12.5px; font-weight: 600; color: var(--accent);">3D Atelye tayyorlanmoqda...</div>
+          </div>
+
+          <div class="stage-top-bar">
+            <div class="stage-fabric-chip">
+              <div class="stage-fabric-dot" id="stageFabricDot"></div>
+              <div class="stage-fabric-meta">
+                <div class="stage-fabric-name" id="stageFabricName">Marg'ilon Qirollik Atlasi</div>
+                <div class="stage-fabric-sub" id="stageFabricSub">145 000 so'm/m • Eni 1.10 m</div>
+              </div>
+            </div>
+            <div class="stage-tools">
+              <button class="icon-circle-btn active" id="btnAutoSpin" title="Model aylanishi" type="button">⟳</button>
+              <button class="icon-circle-btn" id="btnBgCycle" title="Sahna yorug'ligi" type="button">◐</button>
+              <button class="icon-circle-btn" id="btnSaveLook" title="Lookbookga saqlash" type="button">♥</button>
+            </div>
+          </div>
+
+          <div class="orbital-dock" id="orbitalDock">
+            <div class="orbital-ring-arc"></div>
+          </div>
+        </div>
+
+        <div class="styles-drawer">
+          <div class="styles-top-info">
+            <div class="style-active-desc" id="styleActiveDesc">
+              Fason: <span>Malika (Oqshom)</span> • ~4.2 m
+            </div>
+            <button class="btn-order-this" id="btnAdd3dToCart" type="button">+ Savatga (4.2 m)</button>
+          </div>
+          <div class="styles-scroll" id="stylesScroll"></div>
+        </div>
+      </section>
+
+      <!-- PANEL 3 -->
+      <section class="panel" id="panel-cart">
+        <div class="cart-wrap" id="cartContainer"></div>
+      </section>
+
+      <!-- PANEL 4 -->
+      <section class="panel" id="panel-atelier">
+        <div class="atelier-wrap">
+          <div class="atelier-hero">
+            <h2>Gazlama Atelye &amp; AI Stilist</h2>
+            <p>Sizning rang-tipingizga mos mato, aniq metr hisobi, mato juftliklari va saqlangan obrazlaringiz bir joyda.</p>
+          </div>
+
+          <div class="sub-tabs" id="atelierSubTabs">
+            <button class="sub-tab active" data-pane="stylist" type="button">Stilist</button>
+            <button class="sub-tab" data-pane="calc" type="button">Metr Hisob</button>
+            <button class="sub-tab" data-pane="mix" type="button">Juftlik</button>
+            <button class="sub-tab" data-pane="looks" type="button">Lookbook</button>
+          </div>
+
+          <div class="atelier-pane active" id="pane-stylist">
+            <div class="card-box">
+              <h3 class="box-title">1. Teri rangingizni tanlang</h3>
+              <div class="tone-grid" id="skinToneGrid">
+                <div class="tone-opt active" data-tone="fair">
+                  <div class="tone-circle" style="background:#f5d7c4;"></div>Oqish
+                </div>
+                <div class="tone-opt" data-tone="wheat">
+                  <div class="tone-circle" style="background:#dfb18b;"></div>Bug'doy
+                </div>
+                <div class="tone-opt" data-tone="olive">
+                  <div class="tone-circle" style="background:#c5936a;"></div>O'rta
+                </div>
+                <div class="tone-opt" data-tone="deep">
+                  <div class="tone-circle" style="background:#8d5b3e;"></div>To'q
+                </div>
+              </div>
+
+              <h3 class="box-title" style="margin-top:14px;">2. Tadbir turi</h3>
+              <select class="form-select" id="stylistEvent">
+                <option value="wedding">To'y va tantanali bazm</option>
+                <option value="national">Milliy marosim / Mehmondorchilik</option>
+                <option value="office">Ofis va ishbilarmon uchrashuv</option>
+                <option value="casual">Kundalik sayr va yozgi obraz</option>
+              </select>
+            </div>
+
+            <div class="card-box">
+              <h3 class="box-title">Siz uchun ideal tavsiyalar</h3>
+              <div class="form-stack" id="stylistResults"></div>
+            </div>
+          </div>
+
+          <div class="atelier-pane" id="pane-calc">
+            <div class="card-box form-stack">
+              <h3 class="box-title" style="margin-bottom:0;">Aqlli Metr Kalkulyatori</h3>
+              <div>
+                <label style="font-size:11.5px;font-weight:600;color:var(--text-muted);">Ko'ylak fasoni</label>
+                <select class="form-select" id="calcStyle"></select>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                <div>
+                  <label style="font-size:11.5px;font-weight:600;color:var(--text-muted);">O'lchamingiz</label>
+                  <select class="form-select" id="calcSize">
+                    <option value="0.9">XS / S (42-44)</option>
+                    <option value="1.0" selected>M (46-48)</option>
+                    <option value="1.15">L (50-52)</option>
+                    <option value="1.3">XL - 2XL (54+)</option>
+                  </select>
+                </div>
+                <div>
+                  <label style="font-size:11.5px;font-weight:600;color:var(--text-muted);">Bo'yingiz</label>
+                  <select class="form-select" id="calcHeight">
+                    <option value="0.93">155 - 162 sm</option>
+                    <option value="1.0" selected>163 - 172 sm</option>
+                    <option value="1.09">173 - 182 sm</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label style="font-size:11.5px;font-weight:600;color:var(--text-muted);">Tanlangan mato</label>
+                <select class="form-select" id="calcFabric"></select>
+              </div>
+
+              <div class="calc-result-box">
+                <div style="font-size:11.5px;font-weight:600;color:var(--gold-dark);">Tavsiya etilgan sarf (eni hisobga olingan)</div>
+                <div class="calc-meters" id="calcMetersOut">3.5 m</div>
+                <div style="font-size:13px;font-weight:700;color:var(--accent);margin-top:4px;" id="calcPriceOut">507 500 so'm</div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:4px;" id="calcTipOut">Tikuvchiga zaxira bilan yetadi</div>
+              </div>
+              <button class="btn-primary" id="btnCalcAdd" type="button">Hisoblangan metrni savatga qo'shish</button>
+            </div>
+          </div>
+
+          <div class="atelier-pane" id="pane-mix">
+            <div class="card-box form-stack">
+              <h3 class="box-title" style="margin-bottom:0;">Kombinatsiya Laboratoriyasi</h3>
+              <p style="margin:0;font-size:12px;color:var(--text-muted);">Asosiy ko'ylak matosi bilan sharf, nimcha yoki bezak matosining uyg'unligini tekshiring.</p>
+              <div class="mix-stage">
+                <div class="mix-preview-card" id="mixPreview1">
+                  <div class="mix-preview-label" id="mixLabel1">Asosiy</div>
+                </div>
+                <div class="mix-preview-card" id="mixPreview2">
+                  <div class="mix-preview-label" id="mixLabel2">Bezak / Sharf</div>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <select class="form-select" id="mixSelect1"></select>
+                <select class="form-select" id="mixSelect2"></select>
+              </div>
+              <div style="padding:10px;border-radius:12px;background:var(--bg-soft);font-size:12px;font-weight:600;text-align:center;" id="mixVerdict">
+                ✦ Hashamatli kontrast uyg'unlik!
+              </div>
+              <button class="btn-primary" id="btnMixToCart" type="button">Ikkalasini savatga qo'shish (3 m + 1.5 m)</button>
+            </div>
+          </div>
+
+          <div class="atelier-pane" id="pane-looks">
+            <div class="card-box">
+              <h3 class="box-title">Saqlangan Obrazlaringiz</h3>
+              <div class="form-stack" id="lookbookList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-panel="catalog" type="button">
+        <div class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+          </svg>
+        </div>
+        <span>Matolar</span>
+      </button>
+
+      <button class="nav-btn" data-panel="3d" type="button">
+        <div class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2l3 5 4 2-2 13H7L5 9l4-2 3-5z"></path>
+          </svg>
+        </div>
+        <span>3D Kiyim</span>
+      </button>
+
+      <button class="nav-btn" data-panel="cart" type="button">
+        <span class="cart-badge" id="cartBadge">0</span>
+        <div class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="9" cy="21" r="1"></circle>
+            <circle cx="20" cy="21" r="1"></circle>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+          </svg>
+        </div>
+        <span>Savatcha</span>
+      </button>
+
+      <button class="nav-btn" data-panel="atelier" type="button">
+        <div class="nav-icon-wrap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3l1.9 5.8h6.1l-4.9 3.6 1.9 5.8-5-3.6-5 3.6 1.9-5.8-4.9-3.6h6.1z"></path>
+          </svg>
+        </div>
+        <span>Atelye</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="fabricModal">
+    <div class="modal-sheet" id="fabricModalContent"></div>
+  </div>
+
+  <div class="modal-backdrop" id="orderModal">
+    <div class="modal-sheet" id="orderModalContent"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- CORE APP SCRIPT (ZERO EXTERNAL DEPENDENCIES — RUNS INSTANTLY) -->
+  <script>
+    (function () {
+      var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+      try {
+        if (tg) {
+          tg.ready();
+          tg.expand();
+          if (tg.setHeaderColor) tg.setHeaderColor('#faf7f2');
+          if (tg.setBackgroundColor) tg.setBackgroundColor('#faf7f2');
+        }
+      } catch (_) {}
+
+      function haptic(type) {
+        try {
+          if (tg && tg.HapticFeedback && tg.HapticFeedback.impactOccurred) {
+            tg.HapticFeedback.impactOccurred(type || 'light');
+          }
+        } catch (_) {}
+      }
+
+      var FABRICS = [
+        {
+          id: 'atlas-bahor',
+          name: "Marg'ilon Qirollik Atlasi",
+          category: 'milliy',
+          catLabel: 'Milliy Atlas',
+          price: 145000,
+          width: 1.10,
+          comp: '100% Tabiiy ipak',
+          isNew: true,
+          pattern: 'ikat-atlas',
+          palette: ['#9e1c36', '#e6b84c', '#186b52', '#fff7e8'],
+          sheen: 0.9, roughness: 0.28, metalness: 0.08, clearcoat: 0.45, opacity: 1,
+          tones: ['wheat', 'olive', 'deep'],
+          events: ['wedding', 'national'],
+          desc: "Qo'lda bo'yalgan an'anaviy abrbandi naqshli sof Marg'ilon ipagi. Yaltiroq jilosi bayramona ko'ylaklarga o'zgacha salobat beradi."
+        },
+        {
+          id: 'baxmal-yulduz',
+          name: 'Qora Baxmal «Tungi Yulduz»',
+          category: 'oqshom',
+          catLabel: 'Qirollik Baxmal',
+          price: 130000,
+          width: 1.50,
+          comp: 'Ipak-paxta baxmal',
+          isNew: true,
+          pattern: 'velvet',
+          palette: ['#18121e', '#2c1f35', '#4c385a', '#0c0910'],
+          sheen: 1.0, roughness: 0.78, metalness: 0.02, clearcoat: 0.0, opacity: 1,
+          tones: ['fair', 'wheat', 'olive', 'deep'],
+          events: ['wedding', 'office'],
+          desc: "Chuqur qora va to'q olxo'ri jiloli yumshoq baxmal. Yorug'lik tushganda ipak tuklari mayin tovlanadi."
+        },
+        {
+          id: 'shifon-atirgul',
+          name: "Ipak Shifon «Atirgul Bog'i»",
+          category: 'yengil',
+          catLabel: 'Tabiiy Shifon',
+          price: 95000,
+          width: 1.50,
+          comp: '100% Ipak shifon',
+          isNew: true,
+          pattern: 'floral',
+          palette: ['#f8ece6', '#c8526b', '#567c55', '#e49aa8'],
+          sheen: 0.4, roughness: 0.55, metalness: 0.0, clearcoat: 0.0, opacity: 0.92,
+          tones: ['fair', 'wheat'],
+          events: ['casual', 'wedding'],
+          desc: "Havo o'tkazuvchi yengil shifon ustida akvarel atirgullar. Yozgi va romantik fasonlar uchun beqiyos."
+        },
+        {
+          id: 'satin-zumrad',
+          name: 'Zumrad Krep-Satin «Malika»',
+          category: 'ipak',
+          catLabel: 'Krep-Satin',
+          price: 110000,
+          width: 1.50,
+          comp: 'Zich krep-satin',
+          isNew: true,
+          pattern: 'satin',
+          palette: ['#0c5c43', '#168762', '#063b2a', '#63c29f'],
+          sheen: 1.0, roughness: 0.16, metalness: 0.12, clearcoat: 0.8, opacity: 1,
+          tones: ['fair', 'wheat', 'olive', 'deep'],
+          events: ['wedding', 'office'],
+          desc: "Suvdek oquvchan va oynadek yaltiroq zumrad krep-satin. Qomatni nafis ta'kidlaydigan oqshom liboslari uchun ideal."
+        },
+        {
+          id: 'lureks-shafaq',
+          name: 'Oltin Lureks «Shafaq»',
+          category: 'oqshom',
+          catLabel: 'Lureks',
+          price: 125000,
+          width: 1.45,
+          comp: 'Lureks & ipak tolasi',
+          isNew: true,
+          pattern: 'lurex',
+          palette: ['#cfa45e', '#f5dca4', '#8f6729', '#fff4d6'],
+          sheen: 0.9, roughness: 0.25, metalness: 0.52, clearcoat: 0.5, opacity: 1,
+          tones: ['wheat', 'olive', 'deep'],
+          events: ['wedding', 'national'],
+          desc: "Mayin oltin iplar to'qilgan shafaq rang mato. Kechki chiroqlarda marvariddek yarqiraydi."
+        },
+        {
+          id: 'adras-samarqand',
+          name: 'Xon-Adras «Samarqand»',
+          category: 'milliy',
+          catLabel: 'Milliy Adras',
+          price: 115000,
+          width: 1.10,
+          comp: '70% ipak, 30% paxta',
+          isNew: false,
+          pattern: 'ikat-adras',
+          palette: ['#18427a', '#2da2b8', '#f5efe2', '#d49a3a'],
+          sheen: 0.55, roughness: 0.45, metalness: 0.0, clearcoat: 0.1, opacity: 1,
+          tones: ['fair', 'olive', 'deep'],
+          events: ['national', 'casual'],
+          desc: "Shaklini yaxshi ushlab turuvchi zich Samarqand adrasi. Zamonaviy peplum va blazer fasonlar uchun juda qulay."
+        },
+        {
+          id: 'tvid-chanel',
+          name: 'Fransuz Bukle Tvidi',
+          category: 'klassik',
+          catLabel: 'Bukle Tvid',
+          price: 165000,
+          width: 1.50,
+          comp: 'Jun, paxta, lureks',
+          isNew: false,
+          pattern: 'tweed',
+          palette: ['#efe8dc', '#2a2420', '#c7a262', '#b9afa2'],
+          sheen: 0.25, roughness: 0.88, metalness: 0.05, clearcoat: 0.0, opacity: 1,
+          tones: ['fair', 'wheat', 'olive'],
+          events: ['office', 'casual'],
+          desc: "Parij podiumlari uslubidagi relefli bukle tvid. Kostyum-ko'ylaklar va klassik obrazlar uchun."
+        },
+        {
+          id: 'organza-bulut',
+          name: 'Marvarid Organza «Bulut»',
+          category: 'yengil',
+          catLabel: 'Kristall Organza',
+          price: 88000,
+          width: 1.50,
+          comp: 'Kristall organza',
+          isNew: false,
+          pattern: 'organza',
+          palette: ['#ede3f5', '#ffffff', '#c9b4de', '#f7eefc'],
+          sheen: 1.0, roughness: 0.22, metalness: 0.18, clearcoat: 0.75, opacity: 0.86,
+          tones: ['fair', 'deep'],
+          events: ['wedding', 'casual'],
+          desc: "Xameleon tusli marvarid organza — hajmli puff yenglar va ko'p qavatli romantik yubkalarni mukammal ushlaydi."
+        },
+        {
+          id: 'krep-venera',
+          name: 'Bordo Krep-Jorjet «Venera»',
+          category: 'ipak',
+          catLabel: 'Krep-Jorjet',
+          price: 85000,
+          width: 1.50,
+          comp: 'Yuqori sifatli krep',
+          isNew: false,
+          pattern: 'crepe',
+          palette: ['#691928', '#8c2638', '#450d18', '#b0485b'],
+          sheen: 0.45, roughness: 0.62, metalness: 0.0, clearcoat: 0.0, opacity: 1,
+          tones: ['fair', 'wheat', 'deep'],
+          events: ['office', 'wedding', 'national'],
+          desc: "G'ijimlanmaydigan, mayin qumsimon teksturali to'q olcha krep. Istalgan fasonni silliq va ozoda ko'rsatadi."
+        },
+        {
+          id: 'gipyur-oqshom',
+          name: 'Kumush Gipyur «Oqshom»',
+          category: 'oqshom',
+          catLabel: "Kashtali To'r",
+          price: 155000,
+          width: 1.35,
+          comp: "Kashtali gipyur to'r",
+          isNew: true,
+          pattern: 'lace',
+          palette: ['#e5dcd0', '#b7a99a', '#fffaf2', '#8f8172'],
+          sheen: 0.7, roughness: 0.45, metalness: 0.25, clearcoat: 0.2, opacity: 0.95,
+          tones: ['fair', 'wheat', 'olive', 'deep'],
+          events: ['wedding'],
+          desc: "Nozik gul kashtali shohona gipyur. Kelin-kuyov bazmlari va tantanali oqshomlar malikasi bo'lish uchun."
+        },
+        {
+          id: 'shoyi-osmon',
+          name: 'Armani Shoyi «Osmon»',
+          category: 'ipak',
+          catLabel: 'Armani Shoyi',
+          price: 120000,
+          width: 1.45,
+          comp: 'Yumshoq ipak',
+          isNew: false,
+          pattern: 'satin',
+          palette: ['#87b5d6', '#b8d7ed', '#5684a8', '#e6f3fc'],
+          sheen: 0.95, roughness: 0.20, metalness: 0.1, clearcoat: 0.65, opacity: 1,
+          tones: ['fair', 'olive', 'deep'],
+          events: ['casual', 'office', 'wedding'],
+          desc: "Salqin moviy osmon rangidagi mayin armani shoyi. Tanaga salqinlik va ko'rinishga poklik bag'ishlaydi."
+        },
+        {
+          id: 'zigir-eko',
+          name: "Tabiiy Zaytun Zig'ir",
+          category: 'klassik',
+          catLabel: "100% Zig'ir",
+          price: 78000,
+          width: 1.50,
+          comp: "100% tabiiy zig'ir",
+          isNew: false,
+          pattern: 'linen',
+          palette: ['#7f8c69', '#a3af8e', '#5d694b', '#c6cfb4'],
+          sheen: 0.15, roughness: 0.92, metalness: 0.0, clearcoat: 0.0, opacity: 1,
+          tones: ['wheat', 'olive', 'fair'],
+          events: ['casual', 'office'],
+          desc: "Issiq yoz kunlari uchun nafas oluvchi tabiiy zaytun zig'iri. Minimalistik va qulay ko'ylaklar uchun."
+        }
+      ];
+
+      var DRESS_STYLES = [
+        { id: 'malika', name: 'Malika', tag: 'Oqshom Keng', meters: 4.2, desc: "Korsetli yurakcha yoqa va uzun burmali shohona etak" },
+        { id: 'milliy', name: 'Samarqand', tag: 'Milliy Peplum', meters: 3.2, desc: "3/4 qo'ng'iroq yeng va nafis peplum belbogi" },
+        { id: 'kokteyl', name: 'Parij', tag: 'Zapax Kokteyl', meters: 2.4, desc: "Asimmetrik V-yoqa, bog'ichli bel va hilpiragan etak" },
+        { id: 'sirena', name: 'Sirena', tag: 'Yelka Ochiq', meters: 3.0, desc: "Qomatga yopishgan siluet va tizzadan kengaygan etak" },
+        { id: 'plisse', name: 'Nafis', tag: 'Plisse + Yopinchiq', meters: 4.5, desc: "Mayda plisse burmalar va yelkadagi shohona yopinchiq" },
+        { id: 'klassik', name: 'Ledi', tag: 'Blazer Kostyum', meters: 2.6, desc: "Klassik yoqa, tilla tugmalar va uzun tikilgan yeng" },
+        { id: 'kaftan', name: 'Sharq', tag: 'Qirollik Kaftani', meters: 3.8, desc: "Keng kimono yengli va zarli jiyakli uzun kaftan" },
+        { id: 'romantik', name: 'Bahor', tag: 'Puff-Yengli', meters: 3.4, desc: "Kvadrat yoqa, hajmli puff yeng va 3 qavatli etak" }
+      ];
+
+      // 2D Procedural Texture Generator (Zero Three.js dependency!)
+      var textureCache = {};
+      function getFabricVisuals(fabric) {
+        if (textureCache[fabric.id]) return textureCache[fabric.id];
+
+        var size = 512;
+        var colorCanvas = document.createElement('canvas');
+        colorCanvas.width = size;
+        colorCanvas.height = size;
+        var ctx = colorCanvas.getContext('2d');
+
+        var bumpCanvas = document.createElement('canvas');
+        bumpCanvas.width = size;
+        bumpCanvas.height = size;
+        var bctx = bumpCanvas.getContext('2d');
+
+        var c1 = fabric.palette[0], c2 = fabric.palette[1], c3 = fabric.palette[2], c4 = fabric.palette[3];
+
+        ctx.fillStyle = c1;
+        ctx.fillRect(0, 0, size, size);
+        bctx.fillStyle = '#808080';
+        bctx.fillRect(0, 0, size, size);
+
+        if (fabric.pattern === 'ikat-atlas' || fabric.pattern === 'ikat-adras') {
+          var cols = fabric.pattern === 'ikat-atlas' ? 8 : 6;
+          var colW = size / cols;
+          for (var i = 0; i < cols; i++) {
+            var x = i * colW;
+            var grad = ctx.createLinearGradient(x, 0, x + colW, 0);
+            grad.addColorStop(0, c1);
+            grad.addColorStop(0.5, i % 2 === 0 ? c2 : c3);
+            grad.addColorStop(1, c1);
+            ctx.fillStyle = grad;
+            ctx.fillRect(x, 0, colW + 1, size);
+
+            for (var y = 0; y < size; y += 64) {
+              for (var s = -4; s <= 4; s++) {
+                ctx.fillStyle = s === 0 ? c4 : (Math.abs(s) < 3 ? c2 : c3);
+                ctx.globalAlpha = 0.72 - Math.abs(s) * 0.1;
+                var w = (colW * 0.68) * (1 - Math.abs(s) / 5);
+                var cx = x + colW * 0.5;
+                ctx.beginPath();
+                ctx.moveTo(cx, y + 4 + Math.abs(s) * 3);
+                ctx.lineTo(cx + w * 0.5, y + 32);
+                ctx.lineTo(cx, y + 60 - Math.abs(s) * 3);
+                ctx.lineTo(cx - w * 0.5, y + 32);
+                ctx.closePath();
+                ctx.fill();
+              }
+            }
+          }
+          ctx.globalAlpha = 1;
+          bctx.fillStyle = '#929292';
+          for (var yy = 0; yy < size; yy += 3) bctx.fillRect(0, yy, size, 1);
+        } else if (fabric.pattern === 'floral') {
+          var fGrad = ctx.createLinearGradient(0, 0, size, size);
+          fGrad.addColorStop(0, c1);
+          fGrad.addColorStop(1, '#fff8f5');
+          ctx.fillStyle = fGrad;
+          ctx.fillRect(0, 0, size, size);
+
+          var positions = [[90, 90], [270, 60], [430, 140], [160, 260], [360, 290], [70, 410], [260, 440], [450, 400]];
+          positions.forEach(function (pos, idx) {
+            var px = pos[0], py = pos[1];
+            ctx.fillStyle = c3;
+            ctx.globalAlpha = 0.72;
+            for (var a = 0; a < 3; a++) {
+              ctx.save();
+              ctx.translate(px, py);
+              ctx.rotate(idx + a * 2.1);
+              ctx.beginPath();
+              ctx.ellipse(24, 0, 18, 7, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+            for (var r = 24; r >= 6; r -= 5) {
+              ctx.fillStyle = r % 2 === 0 ? c2 : c4;
+              ctx.globalAlpha = 0.85;
+              ctx.beginPath();
+              ctx.arc(px + Math.sin(r) * 2, py + Math.cos(r) * 2, r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+          ctx.globalAlpha = 1;
+        } else if (fabric.pattern === 'tweed') {
+          ctx.fillStyle = c1;
+          ctx.fillRect(0, 0, size, size);
+          for (var ty = 0; ty < size; ty += 8) {
+            for (var tx = 0; tx < size; tx += 8) {
+              var rnd = (Math.sin(tx * 12.9898 + ty * 78.233) * 43758.5453) % 1;
+              ctx.fillStyle = Math.abs(rnd) > 0.78 ? c2 : (Math.abs(rnd) > 0.55 ? c3 : c4);
+              ctx.fillRect(tx, ty, 6, 3);
+              ctx.fillRect(tx + 2, ty + 4, 3, 4);
+              bctx.fillStyle = Math.abs(rnd) > 0.5 ? '#b8b8b8' : '#585858';
+              bctx.fillRect(tx, ty, 5, 4);
+            }
+          }
+        } else if (fabric.pattern === 'lurex') {
+          var lg = ctx.createLinearGradient(0, 0, size, size);
+          lg.addColorStop(0, c1); lg.addColorStop(0.5, c2); lg.addColorStop(1, c3);
+          ctx.fillStyle = lg;
+          ctx.fillRect(0, 0, size, size);
+          for (var li = 0; li < 1500; li++) {
+            var lx = (li * 73) % size;
+            var ly = (li * 137) % size;
+            ctx.fillStyle = li % 3 === 0 ? c4 : '#ffffff';
+            ctx.globalAlpha = 0.45 + (li % 5) * 0.1;
+            ctx.fillRect(lx, ly, 2, 2);
+            bctx.fillStyle = '#cfcfcf';
+            bctx.fillRect(lx, ly, 2, 2);
+          }
+          ctx.globalAlpha = 1;
+        } else if (fabric.pattern === 'lace') {
+          ctx.fillStyle = c1;
+          ctx.fillRect(0, 0, size, size);
+          for (var cy = 32; cy < size; cy += 64) {
+            for (var cx2 = 32; cx2 < size; cx2 += 64) {
+              ctx.strokeStyle = c3; ctx.lineWidth = 2.2;
+              bctx.strokeStyle = '#d4d4d4'; bctx.lineWidth = 3;
+              for (var p = 0; p < 8; p++) {
+                var ang = (p / 8) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.arc(cx2 + Math.cos(ang) * 14, cy + Math.sin(ang) * 14, 9, 0, Math.PI * 2);
+                ctx.stroke();
+                bctx.beginPath();
+                bctx.arc(cx2 + Math.cos(ang) * 14, cy + Math.sin(ang) * 14, 9, 0, 
